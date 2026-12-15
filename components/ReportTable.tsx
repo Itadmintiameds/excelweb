@@ -110,6 +110,16 @@ export default function ReportTable({
           : dateB.getTime() - dateA.getTime();
       }
 
+      if (sortBy === "timeSpent" || sortBy === "timeLeft") {
+        // Blank / non-numeric cells sort last regardless of direction.
+        const numA = typeof a[sortBy] === "number" ? a[sortBy] : null;
+        const numB = typeof b[sortBy] === "number" ? b[sortBy] : null;
+        if (numA === null && numB === null) return 0;
+        if (numA === null) return 1;
+        if (numB === null) return -1;
+        return sortOrder === "asc" ? numA - numB : numB - numA;
+      }
+
       const valueA = String(a[sortBy] ?? "").toLowerCase();
       const valueB = String(b[sortBy] ?? "").toLowerCase();
 
@@ -209,6 +219,12 @@ export default function ReportTable({
               <th onClick={() => handleSort("status")} className="border p-3 cursor-pointer hover:bg-violet-700">
                 Status {sortBy === "status" && (sortOrder === "asc" ? "▲" : "▼")}
               </th>
+              <th onClick={() => handleSort("timeSpent")} className="border p-3 cursor-pointer hover:bg-violet-700">
+                Time Spent (hrs) {sortBy === "timeSpent" && (sortOrder === "asc" ? "▲" : "▼")}
+              </th>
+              <th onClick={() => handleSort("timeLeft")} className="border p-3 cursor-pointer hover:bg-violet-700">
+                Time Left (hrs) {sortBy === "timeLeft" && (sortOrder === "asc" ? "▲" : "▼")}
+              </th>
               <th onClick={() => handleSort("attendance")} className="border p-3 cursor-pointer hover:bg-violet-700">
                 Attendance {sortBy === "attendance" && (sortOrder === "asc" ? "▲" : "▼")}
               </th>
@@ -245,6 +261,12 @@ export default function ReportTable({
                     <StatusBadge status={report.status} />
                   </td>
                   <td className="border p-3 text-center">
+                    {report.timeSpent !== "" && report.timeSpent != null ? report.timeSpent : "—"}
+                  </td>
+                  <td className="border p-3 text-center">
+                    {report.timeLeft !== "" && report.timeLeft != null ? report.timeLeft : "—"}
+                  </td>
+                  <td className="border p-3 text-center">
                     <span
                       className={`font-semibold ${
                         attendanceDisplay(report.attendance).className
@@ -257,7 +279,7 @@ export default function ReportTable({
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="text-center py-10 text-gray-500">
+                <td colSpan={9} className="text-center py-10 text-gray-500">
                   No Reports Found
                 </td>
               </tr>

@@ -7,6 +7,28 @@ function stripTaskNumber(task) {
   return task.replace(/^\s*\d+[\.\)]\s*/, "");
 }
 
+// The Apps Script collapses whitespace in headers but keeps their case, and the
+// sheet is hand-edited ("Time spent in hours" vs "Time Spent In Hours"), so
+// look these columns up by a case-insensitive prefix instead of an exact key.
+function findValue(row, prefix) {
+  const key = Object.keys(row).find((k) =>
+    k.trim().toLowerCase().startsWith(prefix)
+  );
+  return key === undefined ? "" : row[key];
+}
+
+// Hours come through as numbers when the cell holds a number, or as text when
+// someone types "2 hrs". Keep numbers numeric (rounded) so the table can sort
+// them; pass anything else through as trimmed text.
+function parseHours(value) {
+  if (typeof value === "number") return Math.round(value * 100) / 100;
+  const text = String(value ?? "").trim();
+  if (text !== "" && !isNaN(Number(text))) {
+    return Math.round(Number(text) * 100) / 100;
+  }
+  return text;
+}
+
 function dateTabNamesSorted(names) {
   return [...names].sort((a, b) => parseDMY(a) - parseDMY(b));
 }
@@ -108,6 +130,8 @@ export async function GET() {
           project,
           task,
           status,
+          timeSpent: parseHours(findValue(row, "time spent")),
+          timeLeft: parseHours(findValue(row, "time left")),
           attendance,
         });
       });
